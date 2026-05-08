@@ -1,0 +1,13 @@
+import Foundation
+import Models
+
+@MainActor
+public final class InspectorViewModel: ObservableObject {
+    @Published public private(set) var node: FileNode?
+
+    public init() {}
+
+    public func update(node: FileNode?) {
+        self.node = node
+    }
+}
