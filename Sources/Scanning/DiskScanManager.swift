@@ -20,23 +20,24 @@ public final class DiskScanManager: ObservableObject {
         isScanning = true
         scanError = nil
         progress = ScanProgress(rootURL: url)
+        rootNode = nil
 
         activeTask = Task {
             do {
                 let node = try await scanner.scan(url: url) { [weak self] update in
                     Task { @MainActor in
-                        self?.progress = update
+                        if let self = self {
+                            self.progress = update
+                        }
                     }
                 }
                 await MainActor.run {
                     self.rootNode = node
-                    self.progress = ScanProgress(rootURL: url, bytesScanned: self.progress.bytesScanned, filesScanned: self.progress.filesScanned, foldersScanned: self.progress.foldersScanned, currentPath: self.progress.currentPath, isCancelled: false)
                     self.isScanning = false
                 }
             } catch is CancellationError {
                 await MainActor.run {
                     self.isScanning = false
-                    self.progress.isCancelled = true
                 }
             } catch {
                 await MainActor.run {

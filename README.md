@@ -67,19 +67,59 @@ Open the package in Xcode 16, then run the `DiskScope` executable scheme.
 
 ## Running In Xcode
 
-1. Open the package in Xcode.
-2. Choose the `DiskScope` scheme.
-3. Press `⌘R`.
-4. Select a drive from the sidebar and click **Scan**.
+1. Open the package in Xcode with `open . -a Xcode` from the workspace root.
+2. Wait for package dependencies to resolve.
+3. Choose the `DiskScope` scheme from the scheme selector.
+4. Press `⌘R` to build and run.
+5. Select a drive from the sidebar and click **Scan**.
 
-If Xcode reports a bundle identifier warning, clean the build folder and run again. The executable target now embeds app bundle metadata so the window tab system can identify the main bundle correctly.
+The app includes an entitlements file (`DiskScope.entitlements`) with the sandbox disabled for local debugging. This allows filesystem enumeration during development.
+
+### Xcode Build Settings
+
+If you encounter code-signing issues, ensure:
+- **Code Signing Style**: Automatic (or Manual if you prefer)
+- **Team**: Your development team
+- The entitlements file should be automatically picked up by Xcode
+
+If you see "Bundle identifier not found" warnings on first run, clean the build folder (`⇧⌘K`) and rebuild.
 
 ## Troubleshooting
 
-- If no drives appear, check that the volume is mounted and visible to Finder.
-- If the app does not respond to drive clicks, click the row itself in the sidebar rather than only the text.
-- If scanning is slow, start with a smaller volume or a top-level folder mounted as its own volume.
-- If the app was previously built before these changes, clean derived data or run `swift test` once to force a fresh rebuild.
+### Exit Code 9 (App Killed During Scan)
+
+If the app exits with code 9 or you see `FileIDTreeGetVRefNumForDevice` errors:
+- This is a sandbox/filesystem access violation. The app is being terminated by the OS.
+- **Solution**: Ensure you're running from Xcode with automatic code signing enabled. The `DiskScope.entitlements` file disables the app sandbox for debugging.
+- **Alternative**: Run from the terminal with `swift run DiskScope`, which bypasses Xcode's code-signing and sandbox restrictions.
+
+### Scan Progress Not Updating (Manual Refresh Required)
+
+If you must click **Refresh** to see progress updates:
+- This is typically resolved by building with the latest code changes.
+- Run `swift test` once to force a full rebuild.
+- Ensure the progress overlay is visible during scanning (it shows at the top of the canvas).
+- The overlay updates every time a file or folder is processed.
+
+### Scan Completes but Window is Empty
+
+If the scan finishes but shows "Select a drive" again:
+- This usually occurs when the app is killed mid-scan (exit code 9).
+- Check the console output in Xcode for `FileIDTreeGetVRefNumForDevice` errors.
+- Try scanning a smaller directory first (e.g., your Home folder instead of the entire drive).
+- Clean derived data and rebuild: `rm -rf ~/Library/Developer/Xcode/DerivedData` then run `swift test`.
+
+### No Drives Appearing in Sidebar
+
+- Verify volumes are mounted and visible in Finder.
+- The app queries `FileManager.mountedVolumeURLs()`; external drives and network shares should appear.
+- Click **Refresh** to manually poll for newly mounted volumes.
+
+### App Does Not Respond to Drive Selection Clicks
+
+- Ensure you click on the drive row itself, not just the text.
+- Rows are highlighted with a light blue background when selected.
+- A "Selected" badge appears next to the drive name.
 
 ## Current Scope
 

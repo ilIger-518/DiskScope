@@ -32,7 +32,7 @@ let package = Package(
         .executableTarget(
             name: "DiskScopeApp",
             dependencies: ["Core", "Models", "UI", "Utilities", "ViewModels"],
-            exclude: ["Info.plist"],
+            exclude: ["Info.plist", "DiskScope.entitlements"],
             linkerSettings: [
                 .unsafeFlags([
                     "-Xlinker", "-sectcreate",
