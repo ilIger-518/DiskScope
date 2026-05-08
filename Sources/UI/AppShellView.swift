@@ -63,5 +63,8 @@ public struct AppShellView: View {
                 onTrashCollector: viewModel.trashCollector
             )
         }
+        .task {
+            viewModel.start()
+        }
     }
 }

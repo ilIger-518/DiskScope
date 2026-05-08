@@ -38,21 +38,13 @@ public struct SidebarView: View {
             }
             .pickerStyle(.menu)
 
-            List(selection: Binding(
-                get: { selectedDrive?.id },
-                set: { newValue in
-                    selectedDrive = drives.first { $0.id == newValue }
-                }
-            )) {
+            List {
                 Section("Drives") {
                     ForEach(drives) { drive in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(drive.name).font(.headline)
-                            Text("\(FileSizeFormatter.string(from: drive.usedCapacity)) used of \(FileSizeFormatter.string(from: drive.totalCapacity))")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        .tag(drive.id)
+                        driveRow(for: drive)
+                        .buttonStyle(.plain)
+                        .contentShape(Rectangle())
+                        .listRowBackground(selectedDrive?.id == drive.id ? Color.accentColor.opacity(0.12) : Color.clear)
                     }
                 }
             }
@@ -60,6 +52,35 @@ public struct SidebarView: View {
         .toolbar {
             Button("Refresh", action: onRefresh)
             Button("Scan", action: onScan)
+        }
+    }
+
+    @ViewBuilder
+    private func driveRow(for drive: DriveInfo) -> some View {
+        Button {
+            selectedDrive = drive
+        } label: {
+            let isSelected = selectedDrive?.id == drive.id
+
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
+                    Text(drive.name)
+                        .font(.headline)
+
+                    if isSelected {
+                        Text("Selected")
+                            .font(.caption2.weight(.semibold))
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Color.accentColor.opacity(0.18), in: Capsule())
+                    }
+                }
+
+                Text("\(FileSizeFormatter.string(from: drive.usedCapacity)) used of \(FileSizeFormatter.string(from: drive.totalCapacity))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

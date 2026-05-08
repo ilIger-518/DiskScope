@@ -25,45 +25,48 @@ public final class AppViewModel: ObservableObject {
         self.scanManager = scanManager ?? DiskScanManager()
         self.driveMonitor = driveMonitor
         self.deletionManager = deletionManager
-        refreshDrives()
-        startMonitoringDrives()
     }
 
     deinit {
         driveMonitorTask?.cancel()
     }
 
+    public func start() {
+        refreshDrives()
+        startMonitoringDrives()
+    }
+
     public func refreshDrives() {
         Task {
             let current = driveMonitor.currentDrives()
             await MainActor.run {
-                self.drives = current
-                if let selectedDrive, !current.contains(selectedDrive) {
-                    self.selectedDrive = current.first
-                }
-                if self.selectedDrive == nil {
-                    self.selectedDrive = current.first
-                }
+                self.updateDrives(current)
             }
         }
     }
 
     public func startMonitoringDrives() {
         driveMonitorTask?.cancel()
-        driveMonitorTask = Task {
-            let updates = driveMonitor.driveUpdates()
+        let updates = driveMonitor.driveUpdates()
+        driveMonitorTask = Task { [weak self] in
+            guard let self else { return }
+
             for await current in updates {
                 await MainActor.run {
-                    self.drives = current
-                    if let selectedDrive, !current.contains(selectedDrive) {
-                        self.selectedDrive = current.first
-                    }
-                    if self.selectedDrive == nil {
-                        self.selectedDrive = current.first
-                    }
+                    self.updateDrives(current)
                 }
             }
         }
+    }
+
+    private func updateDrives(_ current: [DriveInfo]) {
+        drives = current
+
+        if let selectedDrive, current.contains(selectedDrive) {
+            return
+        }
+
+        selectedDrive = current.first
     }
 
     public func scanSelectedDrive() {

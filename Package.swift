@@ -29,7 +29,19 @@ let package = Package(
         .target(name: "Scanning", dependencies: ["Core", "Models", "Utilities"]),
         .target(name: "ViewModels", dependencies: ["Core", "FileOperations", "Models", "Permissions", "Scanning", "Utilities", "Visualization"]),
         .target(name: "UI", dependencies: ["Models", "Utilities", "ViewModels", "Visualization"]),
-        .executableTarget(name: "DiskScopeApp", dependencies: ["Core", "Models", "UI", "Utilities", "ViewModels"]),
+        .executableTarget(
+            name: "DiskScopeApp",
+            dependencies: ["Core", "Models", "UI", "Utilities", "ViewModels"],
+            exclude: ["Info.plist"],
+            linkerSettings: [
+                .unsafeFlags([
+                    "-Xlinker", "-sectcreate",
+                    "-Xlinker", "__TEXT",
+                    "-Xlinker", "__info_plist",
+                    "-Xlinker", "Sources/DiskScopeApp/Info.plist"
+                ])
+            ]
+        ),
         .testTarget(name: "CoreTests", dependencies: ["Core", "Models"]),
         .testTarget(name: "ScanningTests", dependencies: ["Scanning", "Core", "Models"]),
         .testTarget(name: "VisualizationTests", dependencies: ["Visualization", "Models"]),

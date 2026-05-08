@@ -2,6 +2,28 @@
 
 DiskScope is a native macOS disk space visualizer and cleanup utility built with Swift 5.10+, SwiftUI, and MVVM.
 
+## Quick Start
+
+Run the app from the terminal:
+
+```bash
+swift run DiskScope
+```
+
+Or open the package in Xcode 16 and run the `DiskScope` executable target with `⌘R`.
+
+If you want to verify the package before launching, use:
+
+```bash
+swift test
+```
+
+## What The App Does
+
+When DiskScope launches, it discovers mounted volumes, shows them in the left sidebar, and waits for you to choose one. After you select a drive and click **Scan**, the app walks the filesystem recursively, builds a tree of files and folders, and renders the result as a radial sunburst chart.
+
+The right inspector shows details for the selected or hovered node and includes the current trash collector staging area.
+
 ## Architecture
 
 The package is split into modular targets:
@@ -42,6 +64,22 @@ swift test
 ```
 
 Open the package in Xcode 16, then run the `DiskScope` executable scheme.
+
+## Running In Xcode
+
+1. Open the package in Xcode.
+2. Choose the `DiskScope` scheme.
+3. Press `⌘R`.
+4. Select a drive from the sidebar and click **Scan**.
+
+If Xcode reports a bundle identifier warning, clean the build folder and run again. The executable target now embeds app bundle metadata so the window tab system can identify the main bundle correctly.
+
+## Troubleshooting
+
+- If no drives appear, check that the volume is mounted and visible to Finder.
+- If the app does not respond to drive clicks, click the row itself in the sidebar rather than only the text.
+- If scanning is slow, start with a smaller volume or a top-level folder mounted as its own volume.
+- If the app was previously built before these changes, clean derived data or run `swift test` once to force a fresh rebuild.
 
 ## Current Scope
 
