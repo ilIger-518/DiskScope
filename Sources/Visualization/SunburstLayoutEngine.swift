@@ -1,5 +1,5 @@
 import Foundation
-import SwiftUI
+import CoreGraphics
 import Models
 
 public struct SunburstLayoutEngine {
@@ -14,8 +14,8 @@ public struct SunburstLayoutEngine {
     private func walk(
         node: FileNode,
         depth: Int,
-        startAngle: Angle,
-        endAngle: Angle,
+        startAngle: DiskScopeAngle,
+        endAngle: DiskScopeAngle,
         baseRingThickness: CGFloat,
         segments: inout [SunburstSegment]
     ) {
@@ -42,8 +42,8 @@ public struct SunburstLayoutEngine {
         for child in node.children {
             let fraction = Double(max(0, child.size)) / Double(total)
             let delta = (endAngle.degrees - startAngle.degrees) * fraction
-            let childStart = Angle.degrees(cursor)
-            let childEnd = Angle.degrees(cursor + delta)
+            let childStart = DiskScopeAngle.degrees(cursor)
+            let childEnd = DiskScopeAngle.degrees(cursor + delta)
             cursor += delta
             walk(node: child, depth: depth + 1, startAngle: childStart, endAngle: childEnd, baseRingThickness: baseRingThickness, segments: &segments)
         }

@@ -29,12 +29,12 @@ public struct SunburstCanvasView: View {
 
                 for segment in segments {
                     var path = Path()
-                    path.addArc(center: drawCenter, radius: segment.outerRadius, startAngle: segment.startAngle, endAngle: segment.endAngle, clockwise: false)
-                    path.addArc(center: drawCenter, radius: segment.innerRadius, startAngle: segment.endAngle, endAngle: segment.startAngle, clockwise: true)
+                    path.addArc(center: drawCenter, radius: segment.outerRadius, startAngle: segment.startAngle.swiftUIAngle, endAngle: segment.endAngle.swiftUIAngle, clockwise: false)
+                    path.addArc(center: drawCenter, radius: segment.innerRadius, startAngle: segment.endAngle.swiftUIAngle, endAngle: segment.startAngle.swiftUIAngle, clockwise: true)
                     path.closeSubpath()
 
                     let isHovered = hoveredSegment?.id == segment.id
-                    context.fill(path, with: .color(segment.color.opacity(isHovered ? 0.95 : 0.65)))
+                    context.fill(path, with: .color(segment.color.opacity(isHovered ? 0.95 : 0.65).swiftUIColor))
                     context.stroke(path, with: .color(.black.opacity(0.08)), lineWidth: 1)
                 }
             }

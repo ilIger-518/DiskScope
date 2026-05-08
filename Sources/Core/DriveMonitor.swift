@@ -1,6 +1,9 @@
 import Foundation
 import Models
+
+#if canImport(AppKit)
 import AppKit
+#endif
 
 public final class DriveMonitor {
     private let discoveryService = DriveDiscoveryService()
@@ -12,7 +15,8 @@ public final class DriveMonitor {
     }
 
     public func driveUpdates() -> AsyncStream<[DriveInfo]> {
-        AsyncStream { continuation in
+        #if canImport(AppKit)
+        return AsyncStream { continuation in
             let notificationCenter = NSWorkspace.shared.notificationCenter
 
             let refresh: @Sendable () -> Void = { [weak self] in
@@ -43,5 +47,11 @@ public final class DriveMonitor {
                 notificationCenter.removeObserver(unmountObserver)
             }
         }
+        #else
+        return AsyncStream { continuation in
+            continuation.yield(self.currentDrives())
+            continuation.finish()
+        }
+        #endif
     }
 }
