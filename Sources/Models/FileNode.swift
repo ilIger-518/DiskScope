@@ -1,4 +1,4 @@
-import SwiftUI
+import Foundation
 
 public struct FileNode: Identifiable, Hashable {
     public let id: UUID
@@ -8,7 +8,7 @@ public struct FileNode: Identifiable, Hashable {
     public let isDirectory: Bool
     public let children: [FileNode]
     public let fileCount: Int
-    public let color: Color
+    public let color: DiskScopeColor
 
     public init(
         id: UUID = UUID(),
@@ -18,7 +18,7 @@ public struct FileNode: Identifiable, Hashable {
         isDirectory: Bool,
         children: [FileNode] = [],
         fileCount: Int = 0,
-        color: Color = .accentColor
+        color: DiskScopeColor = .accentColor
     ) {
         self.id = id
         self.url = url

@@ -1,5 +1,4 @@
 import Foundation
-import SwiftUI
 import Models
 
 public actor FileScanner {
@@ -124,9 +123,10 @@ public actor FileScanner {
         )
     }
 
-    private func color(for string: String) -> Color {
-        let hash = abs(string.hashValue)
-        let palette: [Color] = [.blue, .teal, .green, .orange, .pink, .indigo, .cyan]
-        return palette[hash % palette.count]
+    private func color(for string: String) -> DiskScopeColor {
+        let palette: [DiskScopeColor] = [.blue, .teal, .green, .orange, .pink, .indigo, .cyan]
+        let hash = UInt(bitPattern: string.hashValue)
+        let index = Int(hash % UInt(palette.count))
+        return palette[index]
     }
 }

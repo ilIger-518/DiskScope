@@ -1,5 +1,4 @@
 import Foundation
-import SwiftUI
 import Models
 
 public struct SunburstSegment: Identifiable, Hashable {
@@ -7,22 +6,22 @@ public struct SunburstSegment: Identifiable, Hashable {
     public let nodeID: UUID
     public let url: URL
     public let depth: Int
-    public let startAngle: Angle
-    public let endAngle: Angle
+    public let startAngle: DiskScopeAngle
+    public let endAngle: DiskScopeAngle
     public let innerRadius: CGFloat
     public let outerRadius: CGFloat
-    public let color: Color
+    public let color: DiskScopeColor
 
     public init(
         id: UUID = UUID(),
         nodeID: UUID,
         url: URL,
         depth: Int,
-        startAngle: Angle,
-        endAngle: Angle,
+        startAngle: DiskScopeAngle,
+        endAngle: DiskScopeAngle,
         innerRadius: CGFloat,
         outerRadius: CGFloat,
-        color: Color
+        color: DiskScopeColor
     ) {
         self.id = id
         self.nodeID = nodeID
